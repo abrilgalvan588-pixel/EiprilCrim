@@ -52,7 +52,7 @@ class UsuarioViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, mensaje = "") }
-            val usuario = usuarioRepository.obtenerPorCorreo(currentState.correo.trim())
+            val usuario = usuarioRepository.obtenerPorCorreo(currentState.correo.trim().lowercase())
             if (usuario != null && usuario.contrasena == currentState.contrasena) {
                 _uiState.update { it.copy(usuarioActual = usuario, isLoading = false) }
                 onExito(usuario)
@@ -65,7 +65,8 @@ class UsuarioViewModel(
     fun registrarse(
         textoCamposVacios: String,
         textoCorreoExistente: String,
-        textoRegistroExitoso: String
+        textoRegistroExitoso: String,
+        onExito: (Usuario) -> Unit
     ) {
         val currentState = _uiState.value
         if (currentState.nombre.isBlank() || currentState.correo.isBlank() || currentState.contrasena.isBlank()) {
@@ -75,25 +76,46 @@ class UsuarioViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, mensaje = "") }
-            val existente = usuarioRepository.obtenerPorCorreo(currentState.correo.trim())
+            val correoLimpio = currentState.correo.trim().lowercase()
+            val existente = usuarioRepository.obtenerPorCorreo(correoLimpio)
             if (existente != null) {
                 _uiState.update { it.copy(mensaje = textoCorreoExistente, isLoading = false) }
             } else {
                 val nuevoUsuario = Usuario(
                     nombre = currentState.nombre.trim(),
-                    correo = currentState.correo.trim(),
+                    correo = correoLimpio,
                     contrasena = currentState.contrasena
                 )
                 usuarioRepository.insertarUsuario(nuevoUsuario)
                 _uiState.update {
                     it.copy(
+                        usuarioActual = nuevoUsuario,
                         mensaje = textoRegistroExitoso,
-                        esRegistro = false,
-                        nombre = "",
-                        contrasena = "",
                         isLoading = false
                     )
                 }
+                onExito(nuevoUsuario)
+            }
+        }
+    }
+
+    fun actualizarPerfil(nuevoNombre: String, nuevaFotoUri: String?) {
+        val currentUsuario = _uiState.value.usuarioActual ?: return
+        if (nuevoNombre.isBlank()) return
+
+        val usuarioActualizado = currentUsuario.copy(
+            nombre = nuevoNombre.trim(),
+            fotoUri = nuevaFotoUri ?: currentUsuario.fotoUri
+        )
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            usuarioRepository.actualizarUsuario(usuarioActualizado)
+            _uiState.update {
+                it.copy(
+                    usuarioActual = usuarioActualizado,
+                    isLoading = false
+                )
             }
         }
     }

@@ -8,7 +8,8 @@ fun UsuarioEntity.toDomain(): Usuario {
         idUsuario = idUsuario,
         nombre = nombre,
         correo = correo,
-        contrasena = contrasena
+        contrasena = contrasena,
+        fotoUri = fotoUri
     )
 }
 
@@ -17,6 +18,7 @@ fun Usuario.toEntity(): UsuarioEntity {
         idUsuario = idUsuario,
         nombre = nombre,
         correo = correo,
-        contrasena = contrasena
+        contrasena = contrasena,
+        fotoUri = fotoUri
     )
 }

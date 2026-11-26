@@ -31,6 +31,16 @@ object DatabaseProvider {
                         seedDatabase(INSTANCE ?: return@launch)
                     }
                 }
+
+                override fun onOpen(db: SupportSQLiteDatabase) {
+                    super.onOpen(db)
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val database = INSTANCE ?: return@launch
+                        if (database.casoDao().obtenerTodos().isEmpty()) {
+                            seedDatabase(database)
+                        }
+                    }
+                }
             })
             .build()
 
@@ -61,6 +71,20 @@ object DatabaseProvider {
                 descripcion = "Evaluación de hipótesis criminológicas enfrentadas y validez de pruebas.",
                 categoria = "Metodología Forense",
                 nivel = "Difícil"
+            ),
+            CasoEntity(
+                id = 4,
+                titulo = "Balística y trayectorias balísticas",
+                descripcion = "Determinación de la trayectoria de proyectiles, orificios de entrada y salida, y ángulos de disparo.",
+                categoria = "Balística Forense",
+                nivel = "Difícil"
+            ),
+            CasoEntity(
+                id = 5,
+                titulo = "Identificación de huellas dactilares latentes",
+                descripcion = "Revelado y levantamiento de crestas papilares en superficies lisas y porosas utilizando polvos y reactivos.",
+                categoria = "Lofoscopía",
+                nivel = "Medio"
             )
         )
         db.casoDao().insertarTodos(casosIniciales)
@@ -92,6 +116,18 @@ object DatabaseProvider {
                 nombre = "Embalaje de Evidencia Biológica",
                 descripcion = "Secado previo al aire, uso de bolsas de papel estériles y etiquetado con sello de inviolabilidad.",
                 pasosDelimitados = "1. Secado al aire en ambiente controlado sin calor directo.||2. Colocación en bolsa o sobre de papel sin plastificar.||3. Sellado hermético con cinta de inviolabilidad.||4. Rotulado y firma de cadena de custodia."
+            ),
+            ProtocoloEntity(
+                id = 4,
+                nombre = "Recolección de Indicios Balísticos",
+                descripcion = "Técnicas seguras para el levantamiento de casquillos, ojivas y armas de fuego.",
+                pasosDelimitados = "1. Ubicación y marcaje con testigo métrico.||2. Uso de guantes y pinzas con protecciones de goma.||3. Embalaje individual en cajas rígidas etiquetadas.||4. Cadena de custodia y registro balístico."
+            ),
+            ProtocoloEntity(
+                id = 5,
+                nombre = "Levantamiento de Huellas Dactilares",
+                descripcion = "Aplicación de polvos magnéticos y reactivos químicos para revelar impresiones latentes.",
+                pasosDelimitados = "1. Inspección lumínica tangencial de la superficie.||2. Revelado con polvo negro o magnético según el fondo.||3. Fijación fotográfica en plano de detalle.||4. Levantamiento con cinta gel o transparente y traslado a cartilla."
             )
         )
         db.protocoloDao().insertarTodos(protocolosIniciales)

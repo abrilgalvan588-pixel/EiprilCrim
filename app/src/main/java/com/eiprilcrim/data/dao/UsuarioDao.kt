@@ -16,7 +16,7 @@ interface UsuarioDao {
     @Query("SELECT * FROM usuarios")
     suspend fun obtenerTodos(): List<UsuarioEntity>
 
-    @Query("SELECT * FROM usuarios WHERE correo = :correo LIMIT 1")
+    @Query("SELECT * FROM usuarios WHERE LOWER(correo) = LOWER(:correo) LIMIT 1")
     suspend fun obtenerPorCorreo(correo: String): UsuarioEntity?
 
     @Update

@@ -301,6 +301,9 @@ fun AppNavigation(
                     onLightModeChange = { enabled ->
                         themeViewModel.setLightModeEnabled(enabled)
                     },
+                    onActualizarPerfil = { nuevoNombre, nuevaFoto ->
+                        usuarioViewModel.actualizarPerfil(nuevoNombre, nuevaFoto)
+                    },
                     onCerrarSesion = {
                         usuarioViewModel.cerrarSesion()
                         navController.navigate(Screen.Login.route) {
